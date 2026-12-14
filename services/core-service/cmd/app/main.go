@@ -18,6 +18,8 @@ import (
 	"temp-mail/core-service/internal/services"
 	"temp-mail/core-service/internal/storage/postgres"
 	redisstorage "temp-mail/core-service/internal/storage/redis"
+
+	"temp-mail/core-service/migrations"
 )
 
 func main() {
@@ -44,6 +46,11 @@ func run() error {
 		return fmt.Errorf("initialize postgres: %w", err)
 	}
 	defer pool.Close()
+
+	if err := migrations.Run(cfg.PostgresDSN); err != nil {
+		return fmt.Errorf("run database migrations: %w", err)
+	}
+	slog.Info("database migrations applied")
 
 	redisClient, err := redisstorage.NewClient(
 		initCtx,
