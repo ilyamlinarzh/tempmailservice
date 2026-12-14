@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package mailbox.v1;
+
+option go_package = "temp-mail/shared/mailbox/v1;mailboxv1";
+
+service MailboxService {
+  rpc ValidateRecipient(ValidateRecipientRequest)
+    returns (ValidateRecipientResponse);
+}
+
+message ValidateRecipientRequest {
+  string email = 1;
+}
+
+message ValidateRecipientResponse {
+  bool active = 1;
+  string user_id = 2;
+}

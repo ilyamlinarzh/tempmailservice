@@ -1,0 +1,28 @@
+
+{
+  "name": "Temp Mail Go Development",
+
+  "dockerComposeFile": [
+    "../docker-compose.yml",
+    "../compose.dev.yaml"
+  ],
+
+  "service": "go-dev",
+  "workspaceFolder": "/workspace",
+
+  "shutdownAction": "stopCompose",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "go.useLanguageServer": true,
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "golang.go"
+      }
+    }
+  }
+}
