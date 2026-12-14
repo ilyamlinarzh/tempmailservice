@@ -11,6 +11,7 @@ type Letter struct {
 	MessageID uuid.UUID
 	UserID    uuid.UUID
 	Email     string
+	From      *string
 	Title     *string
 	Body      *string
 	Files     *string

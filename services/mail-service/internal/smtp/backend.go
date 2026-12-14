@@ -117,10 +117,20 @@ func (s *Session) Data(r io.Reader) error {
 
 	letterBody := string(body)
 
+	var from *string
+
+	if fromHeader := message.Header.Get("From"); fromHeader != "" {
+		if address, err := mail.ParseAddress(fromHeader); err == nil {
+			value := address.String()
+			from = &value
+		}
+	}
+
 	letter := &domain.IncomingLetter{
 		MessageID: uuid.NewString(),
 		UserID:    s.userID,
 		Email:     s.email,
+		From:      from,
 		Title:     title,
 		Letter:    &letterBody,
 		Files:     nil,

@@ -29,11 +29,12 @@ func (s *LetterStorage) Create(
 			message_id,
 			user_id,
 			email,
+			sender,
 			title,
 			letter,
 			files
 		)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (message_id) DO NOTHING
 		RETURNING letter_id, created_at
 	`
@@ -44,6 +45,7 @@ func (s *LetterStorage) Create(
 		letter.MessageID,
 		letter.UserID,
 		letter.Email,
+		letter.From,
 		letter.Title,
 		letter.Body,
 		letter.Files,
@@ -71,20 +73,21 @@ func (s *LetterStorage) GetByID(
 	letter := &domain.Letter{}
 
 	err := s.pool.QueryRow(ctx, `
-		SELECT letter_id, user_id, email, title, letter, files, created_at
+		SELECT letter_id, user_id, email, sender, title, letter, files, created_at
 		FROM letters
 		WHERE letter_id = $1 AND user_id = $2
 	`, letterID, userID).Scan(
 		&letter.ID,
 		&letter.UserID,
 		&letter.Email,
+		&letter.From,
 		&letter.Title,
 		&letter.Body,
 		&letter.Files,
 		&letter.CreatedAt,
 	)
 	if err != nil {
-		if err == pgx.ErrNoRows {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 
@@ -101,7 +104,7 @@ func (s *LetterStorage) ListByUserID(
 	offset int,
 ) ([]domain.Letter, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT letter_id, user_id, email, title, letter, files, created_at
+		SELECT letter_id, user_id, email, sender, title, letter, files, created_at
 		FROM letters
 		WHERE user_id = $1
 		ORDER BY created_at DESC
@@ -121,6 +124,7 @@ func (s *LetterStorage) ListByUserID(
 			&letter.ID,
 			&letter.UserID,
 			&letter.Email,
+			&letter.From,
 			&letter.Title,
 			&letter.Body,
 			&letter.Files,

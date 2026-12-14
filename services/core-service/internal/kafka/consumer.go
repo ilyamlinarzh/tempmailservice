@@ -57,6 +57,7 @@ func (c *Consumer) Run(ctx context.Context) error {
 			MessageID string  `json:"message_id"`
 			UserID    string  `json:"user_id"`
 			Email     string  `json:"email"`
+			From      *string `json:"from"`
 			Title     *string `json:"title"`
 			Letter    *string `json:"letter"`
 			Files     *string `json:"files"`
@@ -80,6 +81,7 @@ func (c *Consumer) Run(ctx context.Context) error {
 			MessageID: messageID,
 			UserID:    userID,
 			Email:     incoming.Email,
+			From:      incoming.From,
 			Title:     incoming.Title,
 			Body:      incoming.Letter,
 			Files:     incoming.Files,
