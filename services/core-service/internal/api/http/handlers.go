@@ -61,7 +61,7 @@ func (h *Handler) ListLetters(w http.ResponseWriter, r *http.Request) {
 
 	if value := r.URL.Query().Get("limit"); value != "" {
 		parsed, err := strconv.Atoi(value)
-		if err != nil || parsed < 1 {
+		if err != nil || parsed < 1 || parsed > 50 {
 			http.Error(w, "invalid limit", http.StatusBadRequest)
 			return
 		}
