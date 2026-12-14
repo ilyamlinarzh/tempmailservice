@@ -30,5 +30,15 @@ func NewRouter(
 	mux.Handle("GET /api/v1/letters", auth(http.HandlerFunc(handler.ListLetters)))
 	mux.Handle("GET /api/v1/letters/{id}", auth(http.HandlerFunc(handler.GetLetter)))
 
+	mux.Handle(
+		"POST /api/v1/mailboxes/{email}/extend",
+		auth(http.HandlerFunc(handler.ExtendMailbox)),
+	)
+
+	mux.Handle(
+		"DELETE /api/v1/letters",
+		auth(http.HandlerFunc(handler.DeleteLetters)),
+	)
+
 	return mux
 }

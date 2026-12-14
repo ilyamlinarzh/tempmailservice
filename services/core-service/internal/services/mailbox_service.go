@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/mail"
 	"strings"
@@ -12,8 +13,17 @@ import (
 	"github.com/google/uuid"
 )
 
+var ErrMailboxNotFound = errors.New("mailbox not found or does not belong to user")
+
 type MailboxStorage interface {
 	CreateIfAbsent(
+		ctx context.Context,
+		email string,
+		userID string,
+		ttl time.Duration,
+	) (bool, error)
+
+	Extend(
 		ctx context.Context,
 		email string,
 		userID string,
@@ -79,4 +89,45 @@ func (s *MailboxService) CreateAddress(
 	}
 
 	return "", fmt.Errorf("failed to generate unique email address")
+}
+
+func (s *MailboxService) ExtendAddress(
+	ctx context.Context,
+	userID uuid.UUID,
+	email string,
+	ttl time.Duration,
+) error {
+	if userID == uuid.Nil {
+		return fmt.Errorf("invalid user ID")
+	}
+
+	email = strings.TrimSpace(strings.ToLower(email))
+
+	if email == "" {
+		return fmt.Errorf("email is required")
+	}
+
+	if ttl <= 0 {
+		return fmt.Errorf("TTL must be positive")
+	}
+
+	if _, err := mail.ParseAddress(email); err != nil {
+		return fmt.Errorf("invalid email address: %w", err)
+	}
+
+	extended, err := s.storage.Extend(
+		ctx,
+		email,
+		userID.String(),
+		ttl,
+	)
+	if err != nil {
+		return fmt.Errorf("extend mailbox address: %w", err)
+	}
+
+	if !extended {
+		return ErrMailboxNotFound
+	}
+
+	return nil
 }

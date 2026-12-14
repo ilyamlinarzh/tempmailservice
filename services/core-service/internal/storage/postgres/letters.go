@@ -139,3 +139,18 @@ func (s *LetterStorage) ListByUserID(
 
 	return letters, nil
 }
+
+func (s *LetterStorage) DeleteByUserID(
+	ctx context.Context,
+	userID uuid.UUID,
+) (int64, error) {
+	result, err := s.pool.Exec(ctx, `
+		DELETE FROM letters
+		WHERE user_id = $1
+	`, userID)
+	if err != nil {
+		return 0, fmt.Errorf("delete user letters: %w", err)
+	}
+
+	return result.RowsAffected(), nil
+}

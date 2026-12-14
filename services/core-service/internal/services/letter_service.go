@@ -13,6 +13,7 @@ type LetterRepository interface {
 	Create(ctx context.Context, letter *domain.Letter) error
 	GetByID(ctx context.Context, userID uuid.UUID, letterID uuid.UUID) (*domain.Letter, error)
 	ListByUserID(ctx context.Context, userID uuid.UUID, limit int, offset int) ([]domain.Letter, error)
+	DeleteByUserID(ctx context.Context, userID uuid.UUID) (int64, error)
 }
 
 type LetterService struct {
@@ -81,4 +82,20 @@ func (s *LetterService) ListByUserID(
 	}
 
 	return letters, nil
+}
+
+func (s *LetterService) DeleteByUserID(
+	ctx context.Context,
+	userID uuid.UUID,
+) (int64, error) {
+	if userID == uuid.Nil {
+		return 0, fmt.Errorf("user ID is required")
+	}
+
+	deletedCount, err := s.letters.DeleteByUserID(ctx, userID)
+	if err != nil {
+		return 0, fmt.Errorf("delete letters: %w", err)
+	}
+
+	return deletedCount, nil
 }

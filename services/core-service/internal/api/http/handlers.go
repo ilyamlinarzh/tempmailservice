@@ -141,6 +141,58 @@ func (h *Handler) CreateMailbox(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *Handler) ExtendMailbox(w http.ResponseWriter, r *http.Request) {
+	user, ok := UserFromContext(r.Context())
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	email := r.PathValue("email")
+
+	err := h.mailboxes.ExtendAddress(
+		r.Context(),
+		user.ID,
+		email,
+		h.mailboxTTL,
+	)
+	if err != nil {
+		if errors.Is(err, services.ErrMailboxNotFound) {
+			http.Error(w, "mailbox not found", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "failed to extend mailbox", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"email":       email,
+		"ttl_seconds": int64(h.mailboxTTL.Seconds()),
+	})
+}
+
+func (h *Handler) DeleteLetters(w http.ResponseWriter, r *http.Request) {
+	user, ok := UserFromContext(r.Context())
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	deletedCount, err := h.letters.DeleteByUserID(
+		r.Context(),
+		user.ID,
+	)
+	if err != nil {
+		http.Error(w, "failed to delete letters", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]int64{
+		"deleted_count": deletedCount,
+	})
+}
+
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -149,5 +201,3 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 		return
 	}
 }
-
-var _ = errors.New
