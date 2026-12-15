@@ -40,5 +40,5 @@ func NewRouter(
 		auth(http.HandlerFunc(handler.DeleteLetters)),
 	)
 
-	return mux
+	return CORS()(mux)
 }
