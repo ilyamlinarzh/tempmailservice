@@ -1,7 +1,6 @@
 package grpc
 
 import (
-	"fmt"
 	"net"
 
 	"google.golang.org/grpc"
@@ -9,22 +8,15 @@ import (
 	mailboxv1 "temp-mail/shared/mailbox/v1"
 )
 
-func NewServer(mailboxServer *MailboxServer) *grpc.Server {
-	server := grpc.NewServer()
+func NewServer(mailboxServer *MailboxServer, authInterceptor grpc.UnaryServerInterceptor) *grpc.Server {
+	server := grpc.NewServer(grpc.UnaryInterceptor(authInterceptor))
 
-	mailboxv1.RegisterMailboxServiceServer(
-		server,
-		mailboxServer,
-	)
+	mailboxv1.RegisterMailboxServiceServer(server, mailboxServer)
+	mailboxv1.RegisterPublicServiceServer(server, mailboxServer)
 
 	return server
 }
 
-func Run(server *grpc.Server, address string) error {
-	listener, err := net.Listen("tcp", address)
-	if err != nil {
-		return fmt.Errorf("listen grpc: %w", err)
-	}
-
+func Serve(server *grpc.Server, listener net.Listener) error {
 	return server.Serve(listener)
 }

@@ -11,8 +11,10 @@ import (
 )
 
 type Config struct {
-	HTTPAddr string
-	GRPCAddr string
+	HTTPAddr    string
+	GRPCAddr    string
+	SwaggerPath string
+	GRPCTarget  string
 
 	PostgresDSN string
 
@@ -74,8 +76,10 @@ func Load() (Config, error) {
 	}
 
 	return Config{
-		HTTPAddr: getEnv("HTTP_ADDR", ":8080"),
-		GRPCAddr: getEnv("GRPC_ADDR", ":50051"),
+		HTTPAddr:    getEnv("HTTP_ADDR", ":8080"),
+		GRPCAddr:    getEnv("GRPC_ADDR", ":50051"),
+		SwaggerPath: getEnv("SWAGGER_PATH", "../../docs/public.swagger.json"),
+		GRPCTarget:  getEnv("GRPC_TARGET", "127.0.0.1:50051"),
 
 		PostgresDSN: postgresURL.String(),
 

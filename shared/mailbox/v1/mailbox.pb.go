@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.10
 // 	protoc        v3.21.12
-// source: mailbox/v1/mailbox.proto
+// source: proto/mailbox/v1/mailbox.proto
 
 package mailboxv1
 
@@ -30,7 +30,7 @@ type ValidateRecipientRequest struct {
 
 func (x *ValidateRecipientRequest) Reset() {
 	*x = ValidateRecipientRequest{}
-	mi := &file_mailbox_v1_mailbox_proto_msgTypes[0]
+	mi := &file_proto_mailbox_v1_mailbox_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +42,7 @@ func (x *ValidateRecipientRequest) String() string {
 func (*ValidateRecipientRequest) ProtoMessage() {}
 
 func (x *ValidateRecipientRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mailbox_v1_mailbox_proto_msgTypes[0]
+	mi := &file_proto_mailbox_v1_mailbox_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +55,7 @@ func (x *ValidateRecipientRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateRecipientRequest.ProtoReflect.Descriptor instead.
 func (*ValidateRecipientRequest) Descriptor() ([]byte, []int) {
-	return file_mailbox_v1_mailbox_proto_rawDescGZIP(), []int{0}
+	return file_proto_mailbox_v1_mailbox_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *ValidateRecipientRequest) GetEmail() string {
@@ -75,7 +75,7 @@ type ValidateRecipientResponse struct {
 
 func (x *ValidateRecipientResponse) Reset() {
 	*x = ValidateRecipientResponse{}
-	mi := &file_mailbox_v1_mailbox_proto_msgTypes[1]
+	mi := &file_proto_mailbox_v1_mailbox_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -87,7 +87,7 @@ func (x *ValidateRecipientResponse) String() string {
 func (*ValidateRecipientResponse) ProtoMessage() {}
 
 func (x *ValidateRecipientResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mailbox_v1_mailbox_proto_msgTypes[1]
+	mi := &file_proto_mailbox_v1_mailbox_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -100,7 +100,7 @@ func (x *ValidateRecipientResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateRecipientResponse.ProtoReflect.Descriptor instead.
 func (*ValidateRecipientResponse) Descriptor() ([]byte, []int) {
-	return file_mailbox_v1_mailbox_proto_rawDescGZIP(), []int{1}
+	return file_proto_mailbox_v1_mailbox_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *ValidateRecipientResponse) GetActive() bool {
@@ -117,11 +117,11 @@ func (x *ValidateRecipientResponse) GetUserId() string {
 	return ""
 }
 
-var File_mailbox_v1_mailbox_proto protoreflect.FileDescriptor
+var File_proto_mailbox_v1_mailbox_proto protoreflect.FileDescriptor
 
-const file_mailbox_v1_mailbox_proto_rawDesc = "" +
+const file_proto_mailbox_v1_mailbox_proto_rawDesc = "" +
 	"\n" +
-	"\x18mailbox/v1/mailbox.proto\x12\n" +
+	"\x1eproto/mailbox/v1/mailbox.proto\x12\n" +
 	"mailbox.v1\"0\n" +
 	"\x18ValidateRecipientRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\"L\n" +
@@ -132,23 +132,23 @@ const file_mailbox_v1_mailbox_proto_rawDesc = "" +
 	"\x11ValidateRecipient\x12$.mailbox.v1.ValidateRecipientRequest\x1a%.mailbox.v1.ValidateRecipientResponseB'Z%temp-mail/shared/mailbox/v1;mailboxv1b\x06proto3"
 
 var (
-	file_mailbox_v1_mailbox_proto_rawDescOnce sync.Once
-	file_mailbox_v1_mailbox_proto_rawDescData []byte
+	file_proto_mailbox_v1_mailbox_proto_rawDescOnce sync.Once
+	file_proto_mailbox_v1_mailbox_proto_rawDescData []byte
 )
 
-func file_mailbox_v1_mailbox_proto_rawDescGZIP() []byte {
-	file_mailbox_v1_mailbox_proto_rawDescOnce.Do(func() {
-		file_mailbox_v1_mailbox_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_mailbox_v1_mailbox_proto_rawDesc), len(file_mailbox_v1_mailbox_proto_rawDesc)))
+func file_proto_mailbox_v1_mailbox_proto_rawDescGZIP() []byte {
+	file_proto_mailbox_v1_mailbox_proto_rawDescOnce.Do(func() {
+		file_proto_mailbox_v1_mailbox_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_proto_mailbox_v1_mailbox_proto_rawDesc), len(file_proto_mailbox_v1_mailbox_proto_rawDesc)))
 	})
-	return file_mailbox_v1_mailbox_proto_rawDescData
+	return file_proto_mailbox_v1_mailbox_proto_rawDescData
 }
 
-var file_mailbox_v1_mailbox_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
-var file_mailbox_v1_mailbox_proto_goTypes = []any{
+var file_proto_mailbox_v1_mailbox_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_proto_mailbox_v1_mailbox_proto_goTypes = []any{
 	(*ValidateRecipientRequest)(nil),  // 0: mailbox.v1.ValidateRecipientRequest
 	(*ValidateRecipientResponse)(nil), // 1: mailbox.v1.ValidateRecipientResponse
 }
-var file_mailbox_v1_mailbox_proto_depIdxs = []int32{
+var file_proto_mailbox_v1_mailbox_proto_depIdxs = []int32{
 	0, // 0: mailbox.v1.MailboxService.ValidateRecipient:input_type -> mailbox.v1.ValidateRecipientRequest
 	1, // 1: mailbox.v1.MailboxService.ValidateRecipient:output_type -> mailbox.v1.ValidateRecipientResponse
 	1, // [1:2] is the sub-list for method output_type
@@ -158,26 +158,26 @@ var file_mailbox_v1_mailbox_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for field type_name
 }
 
-func init() { file_mailbox_v1_mailbox_proto_init() }
-func file_mailbox_v1_mailbox_proto_init() {
-	if File_mailbox_v1_mailbox_proto != nil {
+func init() { file_proto_mailbox_v1_mailbox_proto_init() }
+func file_proto_mailbox_v1_mailbox_proto_init() {
+	if File_proto_mailbox_v1_mailbox_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mailbox_v1_mailbox_proto_rawDesc), len(file_mailbox_v1_mailbox_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_mailbox_v1_mailbox_proto_rawDesc), len(file_proto_mailbox_v1_mailbox_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   2,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_mailbox_v1_mailbox_proto_goTypes,
-		DependencyIndexes: file_mailbox_v1_mailbox_proto_depIdxs,
-		MessageInfos:      file_mailbox_v1_mailbox_proto_msgTypes,
+		GoTypes:           file_proto_mailbox_v1_mailbox_proto_goTypes,
+		DependencyIndexes: file_proto_mailbox_v1_mailbox_proto_depIdxs,
+		MessageInfos:      file_proto_mailbox_v1_mailbox_proto_msgTypes,
 	}.Build()
-	File_mailbox_v1_mailbox_proto = out.File
-	file_mailbox_v1_mailbox_proto_goTypes = nil
-	file_mailbox_v1_mailbox_proto_depIdxs = nil
+	File_proto_mailbox_v1_mailbox_proto = out.File
+	file_proto_mailbox_v1_mailbox_proto_goTypes = nil
+	file_proto_mailbox_v1_mailbox_proto_depIdxs = nil
 }

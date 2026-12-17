@@ -6,7 +6,7 @@ option go_package = "temp-mail/shared/mailbox/v1;mailboxv1";
 
 service MailboxService {
   rpc ValidateRecipient(ValidateRecipientRequest)
-    returns (ValidateRecipientResponse);
+      returns (ValidateRecipientResponse);
 }
 
 message ValidateRecipientRequest {

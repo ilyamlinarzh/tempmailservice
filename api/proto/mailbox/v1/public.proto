@@ -1,0 +1,103 @@
+
+syntax = "proto3";
+
+package mailbox.v1;
+
+option go_package = "temp-mail/shared/mailbox/v1;mailboxv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service PublicService {
+  rpc CreateWorkspace(CreateWorkspaceRequest) returns (CreateWorkspaceResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/workspaces"
+    };
+  }
+
+  rpc CreateMailbox(CreateMailboxRequest) returns (CreateMailboxResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/mailboxes"
+    };
+  }
+
+  rpc ExtendMailbox(ExtendMailboxRequest) returns (ExtendMailboxResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/mailboxes/{email}/extend"
+    };
+  }
+
+  rpc ListLetters(ListLettersRequest) returns (ListLettersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/letters"
+      response_body: "letters"
+    };
+  }
+
+  rpc GetLetter(GetLetterRequest) returns (Letter) {
+    option (google.api.http) = {
+      get: "/api/v1/letters/{id}"
+    };
+  }
+
+  rpc DeleteLetters(DeleteLettersRequest) returns (DeleteLettersResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/letters"
+    };
+  }
+}
+
+message CreateWorkspaceRequest {}
+
+message CreateWorkspaceResponse {
+  string user_id = 1 [json_name = "user_id"];
+  string token = 2;
+}
+
+message CreateMailboxRequest {}
+
+message CreateMailboxResponse {
+  string email = 1;
+}
+
+message ExtendMailboxRequest {
+  string email = 1;
+}
+
+message ExtendMailboxResponse {
+  string email = 1;
+  int64 ttl_seconds = 2 [json_name = "ttl_seconds"];
+}
+
+message ListLettersRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+
+message ListLettersResponse {
+  repeated Letter letters = 1;
+}
+
+message GetLetterRequest {
+  string id = 1;
+}
+
+message DeleteLettersRequest {}
+
+message DeleteLettersResponse {
+  int64 deleted_count = 1 [json_name = "deleted_count"];
+}
+
+message Letter {
+  string id = 1 [json_name = "ID"];
+  string message_id = 2 [json_name = "MessageID"];
+  string user_id = 3 [json_name = "UserID"];
+  string email = 4 [json_name = "Email"];
+
+  optional string from = 5 [json_name = "From"];
+  optional string title = 6 [json_name = "Title"];
+  optional string body = 7 [json_name = "Body"];
+  optional string files = 8 [json_name = "Files"];
+
+  google.protobuf.Timestamp created_at = 9 [json_name = "CreatedAt"];
+}

@@ -14,6 +14,7 @@ FROM debian:bookworm-slim
 WORKDIR /app
 
 COPY --from=builder /app/core-service ./core-service
+COPY --from=builder /workspace/docs ./docs
 
 EXPOSE 8080 50051
 

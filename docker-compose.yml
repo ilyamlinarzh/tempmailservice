@@ -91,6 +91,7 @@ services:
       POSTGRES_PORT: "5432"
       REDIS_ADDR: redis:6379
       KAFKA_GROUP_ID: core-service
+      SWAGGER_PATH: /app/docs/public.swagger.json
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:50051:50051"

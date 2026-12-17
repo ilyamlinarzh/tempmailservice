@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v3.21.12
-// source: mailbox/v1/mailbox.proto
+// source: proto/mailbox/v1/mailbox.proto
 
 package mailboxv1
 
@@ -117,5 +117,5 @@ var MailboxService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "mailbox/v1/mailbox.proto",
+	Metadata: "proto/mailbox/v1/mailbox.proto",
 }

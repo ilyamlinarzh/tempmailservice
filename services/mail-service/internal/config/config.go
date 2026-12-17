@@ -3,9 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
-	"time"
 )
 
 type Config struct {
@@ -47,9 +45,6 @@ func Load() (*Config, error) {
 	if cfg.SMTPMaxMessage <= 0 {
 		return nil, fmt.Errorf("SMTP_MAX_MESSAGE must be positive")
 	}
-
-	_ = strconv.IntSize
-	_ = time.Second
 
 	return cfg, nil
 }
