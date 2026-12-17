@@ -1,0 +1,438 @@
+
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Temp Mail API",
+    "version": "1.1.0",
+    "description": "REST API сервиса временной электронной почты. Позволяет создавать рабочие пространства, генерировать временные email-адреса, продлевать их срок действия и получать входящие письма."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Workspaces",
+      "description": "Управление рабочими пространствами"
+    },
+    {
+      "name": "Mailboxes",
+      "description": "Создание и управление временными email-адресами"
+    },
+    {
+      "name": "Letters",
+      "description": "Получение и удаление входящих писем"
+    }
+  ],
+  "paths": {
+    "/api/v1/workspaces": {
+      "post": {
+        "tags": ["Workspaces"],
+        "summary": "Создать workspace",
+        "description": "Создаёт новое рабочее пространство и возвращает идентификатор пользователя и секретный токен для последующей авторизации. Токен необходимо сохранить на стороне клиента: повторно получить его через API нельзя.",
+        "operationId": "createWorkspace",
+        "responses": {
+          "201": {
+            "description": "Рабочее пространство успешно создано",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateWorkspaceResponse"
+                },
+                "example": {
+                  "token": "example_secure_token",
+                  "user_id": "e1e4891d-dded-4203-8471-1c5a718ed371"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/mailboxes": {
+      "post": {
+        "tags": ["Mailboxes"],
+        "summary": "Создать временный email-адрес",
+        "description": "Создаёт новый случайный email-адрес и связывает его с workspace авторизованного пользователя. Привязка хранится в Redis и имеет ограниченный TTL.",
+        "operationId": "createMailbox",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Email-адрес успешно создан",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMailboxResponse"
+                },
+                "example": {
+                  "email": "8a19ef0d5fc2ff05c7207630@mail.snakish.space"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/mailboxes/{email}/extend": {
+      "post": {
+        "tags": ["Mailboxes"],
+        "summary": "Продлить временный email-адрес",
+        "description": "Продлевает срок действия активного email-адреса на первоначальный TTL, заданный конфигурацией сервиса. Продление возможно только для адреса, принадлежащего авторизованному workspace и ещё не истёкшего.",
+        "operationId": "extendMailbox",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "description": "Временный email-адрес, который необходимо продлить",
+            "schema": {
+              "type": "string",
+              "format": "email"
+            },
+            "example": "8a19ef0d5fc2ff05c7207630@mail.snakish.space"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email-адрес успешно продлён",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtendMailboxResponse"
+                },
+                "example": {
+                  "email": "8a19ef0d5fc2ff05c7207630@mail.snakish.space",
+                  "ttl_seconds": 3600
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Email-адрес не найден, истёк или не принадлежит текущему workspace"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/letters": {
+      "get": {
+        "tags": ["Letters"],
+        "summary": "Получить список писем",
+        "description": "Возвращает письма, принадлежащие workspace авторизованного пользователя. Письма от всех временных email-адресов пользователя объединяются в один список.",
+        "operationId": "getLetters",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Максимальное количество возвращаемых писем. По умолчанию 20, максимум 50.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Количество пропускаемых писем для пагинации.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Список писем успешно получен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Letter"
+                  }
+                },
+                "example": [
+                  {
+                    "ID": "5b1b3a71-345e-4cff-82fb-a4781dfa77c7",
+                    "MessageID": "7c3e9a1b-8d42-4f21-9b67-123456789abc",
+                    "UserID": "e1e4891d-dded-4203-8471-1c5a718ed371",
+                    "Email": "8a19ef0d5fc2ff05c7207630@mail.snakish.space",
+                    "From": "Sender Name <sender@example.com>",
+                    "Title": "Local SMTP integration test",
+                    "Body": "Hello! This is a test email.\r\n",
+                    "Files": null,
+                    "CreatedAt": "2026-12-14T14:55:56.763972Z"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Letters"],
+        "summary": "Удалить все письма",
+        "description": "Удаляет все сохранённые письма авторизованного workspace. Временные email-адреса и их сроки действия не изменяются.",
+        "operationId": "deleteLetters",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Письма успешно удалены",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteLettersResponse"
+                },
+                "example": {
+                  "deleted_count": 12
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/api/v1/letters/{id}": {
+      "get": {
+        "tags": ["Letters"],
+        "summary": "Получить письмо по ID",
+        "description": "Возвращает полную информацию о конкретном письме. Доступны только письма, принадлежащие workspace авторизованного пользователя.",
+        "operationId": "getLetterById",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID письма",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "5b1b3a71-345e-4cff-82fb-a4781dfa77c7"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Письмо успешно найдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Letter"
+                },
+                "example": {
+                  "ID": "5b1b3a71-345e-4cff-82fb-a4781dfa77c7",
+                  "MessageID": "7c3e9a1b-8d42-4f21-9b67-123456789abc",
+                  "UserID": "e1e4891d-dded-4203-8471-1c5a718ed371",
+                  "Email": "8a19ef0d5fc2ff05c7207630@mail.snakish.space",
+                  "From": "Sender Name <sender@example.com>",
+                  "Title": "Local SMTP integration test",
+                  "Body": "Hello! This is a test email.\r\n",
+                  "Files": null,
+                  "CreatedAt": "2026-12-14T14:55:56.763972Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некорректный UUID письма"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Письмо не найдено"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Opaque token",
+        "description": "Токен, полученный при создании workspace. Передаётся в заголовке Authorization: Bearer <token>."
+      }
+    },
+    "schemas": {
+      "CreateWorkspaceResponse": {
+        "type": "object",
+        "required": ["token", "user_id"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Секретный токен авторизации workspace"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Уникальный идентификатор пользователя"
+          }
+        }
+      },
+      "CreateMailboxResponse": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Сгенерированный временный email-адрес"
+          }
+        }
+      },
+      "ExtendMailboxResponse": {
+        "type": "object",
+        "required": ["email", "ttl_seconds"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Продлённый временный email-адрес"
+          },
+          "ttl_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "TTL адреса в секундах после продления"
+          }
+        }
+      },
+      "DeleteLettersResponse": {
+        "type": "object",
+        "required": ["deleted_count"],
+        "properties": {
+          "deleted_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Количество удалённых писем"
+          }
+        }
+      },
+      "Letter": {
+        "type": "object",
+        "required": [
+          "ID",
+          "MessageID",
+          "UserID",
+          "Email",
+          "CreatedAt"
+        ],
+        "properties": {
+          "ID": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Уникальный идентификатор письма"
+          },
+          "MessageID": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор входящего сообщения для обеспечения идемпотентности"
+          },
+          "UserID": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Идентификатор владельца письма"
+          },
+          "Email": {
+            "type": "string",
+            "format": "email",
+            "description": "Email-адрес, на который было получено письмо"
+          },
+          "From": {
+            "type": "string",
+            "nullable": true,
+            "description": "Имя и email-адрес отправителя из заголовка From входящего письма"
+          },
+          "Title": {
+            "type": "string",
+            "nullable": true,
+            "description": "Тема письма"
+          },
+          "Body": {
+            "type": "string",
+            "nullable": true,
+            "description": "Текстовое содержимое письма"
+          },
+          "Files": {
+            "type": "string",
+            "nullable": true,
+            "description": "Метаданные вложений"
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Дата и время получения письма в UTC"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Отсутствует или недействителен токен авторизации"
+      },
+      "InternalServerError": {
+        "description": "Внутренняя ошибка сервера"
+      }
+    }
+  }
+}
