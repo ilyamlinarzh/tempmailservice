@@ -6,6 +6,7 @@ require (
 	github.com/emersion/go-smtp v0.24.0
 	github.com/google/uuid v1.6.0
 	github.com/segmentio/kafka-go v0.4.51
+	go.yaml.in/yaml/v4 v4.0.0
 	google.golang.org/grpc v1.77.0
 	temp-mail/shared v0.0.0
 )

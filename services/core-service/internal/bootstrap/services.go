@@ -32,5 +32,5 @@ func InitMailboxAPI(users *services.UserService, letters *services.LetterService
 }
 
 func InitKafkaConsumer(cfg config.Config, letters *services.LetterService) *kafka.Consumer {
-	return kafka.NewConsumer(cfg.KafkaBrokers, cfg.KafkaTopic, cfg.KafkaGroupID, letters)
+	return kafka.NewConsumer(cfg.Kafka.Brokers, cfg.Kafka.Topic, cfg.Kafka.GroupID, letters)
 }

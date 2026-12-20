@@ -1,0 +1,30 @@
+postgres:
+  db: temp_mail
+  user: postgres
+  password: postgres
+  host: postgres
+  port: 5432
+  ssl_mode: disable
+
+redis:
+  addr: redis:6379
+  password: ""
+  db: 0
+
+kafka:
+  brokers:
+    - kafka:9092
+  topic: incoming.emails
+  group_id: core-service
+
+mail:
+  domain: mail.snakish.space
+  mailbox_ttl: 1h
+
+http:
+  addr: ":8080"
+  swagger_path: /app/docs/public.swagger.json
+
+grpc:
+  addr: ":50051"
+  target: 127.0.0.1:50051

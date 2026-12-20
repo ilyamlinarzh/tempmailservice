@@ -10,11 +10,11 @@ import (
 )
 
 func InitMailboxClient(cfg *config.Config) (*grpcclient.MailboxClient, error) {
-	return grpcclient.NewMailboxClient(cfg.CoreGRPCAddr)
+	return grpcclient.NewMailboxClient(cfg.GRPC.CoreAddr)
 }
 
 func InitKafkaProducer(cfg *config.Config) *kafka.Producer {
-	return kafka.NewProducer(cfg.KafkaBrokers, cfg.KafkaTopic)
+	return kafka.NewProducer(cfg.Kafka.Brokers, cfg.Kafka.Topic)
 }
 
 func InitSMTPServer(
@@ -25,8 +25,8 @@ func InitSMTPServer(
 	backend := smtpserver.NewBackend(mailboxClient, producer)
 
 	return smtpserver.NewServer(
-		cfg.SMTPAddr,
-		cfg.MailDomain,
+		cfg.SMTP.Addr,
+		cfg.Mail.Domain,
 		backend,
 	)
 }

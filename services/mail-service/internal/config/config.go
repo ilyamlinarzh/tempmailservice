@@ -3,56 +3,46 @@ package config
 import (
 	"fmt"
 	"os"
-	"strings"
+
+	"go.yaml.in/yaml/v4"
 )
 
 type Config struct {
-	SMTPAddr       string
-	GRPCAddr       string
-	KafkaBrokers   []string
-	KafkaTopic     string
-	CoreGRPCAddr   string
-	MailDomain     string
-	SMTPMaxMessage int
+	SMTP  SMTPConfig  `yaml:"smtp"`
+	GRPC  GRPCConfig  `yaml:"grpc"`
+	Kafka KafkaConfig `yaml:"kafka"`
+	Mail  MailConfig  `yaml:"mail"`
 }
 
-func Load() (*Config, error) {
-	cfg := &Config{
-		SMTPAddr:       getEnv("SMTP_ADDR", ":2525"),
-		GRPCAddr:       getEnv("MAIL_GRPC_ADDR", ":50052"),
-		KafkaTopic:     getEnv("KAFKA_TOPIC", "incoming.emails"),
-		CoreGRPCAddr:   getEnv("CORE_GRPC_ADDR", "core-service:50051"),
-		MailDomain:     strings.TrimSpace(os.Getenv("MAIL_DOMAIN")),
-		SMTPMaxMessage: 10 * 1024 * 1024,
-	}
-
-	brokers := getEnv("KAFKA_BROKERS", "kafka:9092")
-	for _, broker := range strings.Split(brokers, ",") {
-		broker = strings.TrimSpace(broker)
-		if broker != "" {
-			cfg.KafkaBrokers = append(cfg.KafkaBrokers, broker)
-		}
-	}
-
-	if cfg.MailDomain == "" {
-		return nil, fmt.Errorf("MAIL_DOMAIN is required")
-	}
-
-	if len(cfg.KafkaBrokers) == 0 {
-		return nil, fmt.Errorf("KAFKA_BROKERS must contain at least one broker")
-	}
-
-	if cfg.SMTPMaxMessage <= 0 {
-		return nil, fmt.Errorf("SMTP_MAX_MESSAGE must be positive")
-	}
-
-	return cfg, nil
+type SMTPConfig struct {
+	Addr       string `yaml:"addr"`
+	MaxMessage int    `yaml:"max_message"`
 }
 
-func getEnv(key, fallback string) string {
-	value := strings.TrimSpace(os.Getenv(key))
-	if value == "" {
-		return fallback
+type GRPCConfig struct {
+	Addr     string `yaml:"addr"`
+	CoreAddr string `yaml:"core_addr"`
+}
+
+type KafkaConfig struct {
+	Brokers []string `yaml:"brokers"`
+	Topic   string   `yaml:"topic"`
+}
+
+type MailConfig struct {
+	Domain string `yaml:"domain"`
+}
+
+func LoadConfig(filename string) (*Config, error) {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read config file: %w", err)
 	}
-	return value
+
+	var cfg Config
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal YAML: %w", err)
+	}
+
+	return &cfg, nil
 }
